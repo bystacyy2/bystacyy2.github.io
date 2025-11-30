@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vivero Inteligente - App Móvil</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Iconos (opcional, pero recomendado) -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    integrity="sha512-xxxxxxxx"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <style>
+    :root {
+      --color-primary: #4caf50;  /* Verde naturaleza */
+      --color-secondary: #2196f3;/* Azul agua */
+      --color-warning: #ffc107;  /* Amarillo alerta */
+      --color-danger: #f44336;   /* Rojo alerta */
+      --color-bg: #fafafa;       /* Fondo claro */
+      --color-text: #333333;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: #d0d0d0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Contenedor tipo "móvil" */
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: var(--color-bg);
+      border-radius: 32px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      position: relative;
+      border: 8px solid #111;
+    }
+
+    .phone-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header.app-header {
+      padding: 12px 16px;
+      background: white;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    header.app-header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    header.app-header .status {
+      font-size: 11px;
+      text-align: right;
+      color: #555;
+      line-height: 1.2;
+    }
+
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .screen {
+      display: none;
+      height: 100%;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* LOGIN / SPLASH */
+    .login-container {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 32px 24px;
+      text-align: center;
+    }
+
+    .login-logo {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #81c784, #2e7d32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 40px;
+      margin-bottom: 24px;
+    }
+
+    .login-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--color-primary);
+    }
+
+    .login-subtitle {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      width: 100%;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: #555;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.1s ease;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: white;
+      width: 100%;
+      margin-top: 12px;
+      box-shadow: 0 4px 10px rgba(76, 175, 80, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+      box-shadow: 0 2px 5px rgba(76, 175, 80, 0.4);
+    }
+
+    .login-footer {
+      margin-top: 24px;
+      font-size: 11px;
+      color: #777;
+    }
+
+    /* DASHBOARD */
+    .dashboard-top {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .dashboard-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    .dashboard-status-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #555;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #e8f5e9;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill-secondary {
+      background: #e3f2fd;
+    }
+
+    .pill i {
+      font-size: 11px;
+    }
+
+    .zones-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .zone-card {
+      background: white;
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 140px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .zone-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .zone-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .zone-body {
+      font-size: 11px;
+      line-height: 1.4;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    .zone-status {
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+
+    .status-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .status-optimo {
+      background: var(--color-primary);
+    }
+
+    .status-necesita {
+      background: var(--color-warning);
+      color: #333;
+    }
+
+    .status-critico {
+      background: var(--color-danger);
+    }
+
+    .btn-link {
+      background: #f1f8e9;
+      color: var(--color-primary);
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-link i {
+      font-size: 10px;
+    }
+
+    /* Botones flotantes */
+    .fab-container {
+      position: absolute;
+      bottom: 18px;
+      right: 18px;
+      left: 18px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none; /* los hijos tienen pointer-events: auto */
+    }
+
+    .fab {
+      pointer-events: auto;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 12px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      background: white;
+      color: #333;
+    }
+
+    .fab-primary {
+      background: var(--color-secondary);
+      color: white;
+    }
+
+    /* DETALLE DE ZONA */
+    .back-btn {
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #555;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .zone-detail-header {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: var(--color-primary);
+    }
+
+    .section-card {
+      background: white;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      font-size: 12px;
+    }
+
+    .section-card-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #444;
+    }
+
+    .section-list {
+      list-style: none;
+      margin-top: 4px;
+    }
+
+    .section-list li {
+      margin-bottom: 3px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e8f5e9;
+      margin-top: 4px;
+    }
+
+    .btn-small {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .btn-outline {
+      border: 1px solid #ddd;
+      background: white;
+      color: #555;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    /* GEMELO DIGITAL */
+    .vivero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .vivero-zone {
+      border-radius: 8px;
+      padding: 6px;
+      font-size: 10px;
+      text-align: center;
+      color: white;
+      position: relative;
+    }
+
+    .vivero-zone span {
+      display: block;
+    }
+
+    .vivero-zone .humidity-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 2px 4px;
+      border-radius: 999px;
+      font-size: 9px;
+    }
+
+    .sim-panel label {
+      font-size: 11px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .sim-panel select,
+    .sim-panel input[type="range"] {
+      width: 100%;
+      margin-bottom: 6px;
+    }
+
+    .sim-result {
+      background: #f5f5f5;
+      border-radius: 10px;
+      padding: 6px 8px;
+      margin-top: 6px;
+      font-size: 11px;
+    }
+
+    /* GRÁFICAS SIMPLIFICADAS (fake) */
+    .fake-chart {
+      margin-top: 8px;
+      height: 80px;
+      border-radius: 10px;
+      background: repeating-linear-gradient(
+        to right,
+        #e0e0e0,
+        #e0e0e0 4px,
+        #f5f5f5 4px,
+        #f5f5f5 8px
+      );
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fake-chart::after {
+      content: "Gráfico de ejemplo";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 11px;
+      color: #777;
+    }
+
+    /* CONFIGURACIÓN */
+    .config-section-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .threshold-row {
+      margin-bottom: 8px;
+      border-bottom: 1px dashed #eee;
+      padding-bottom: 6px;
+    }
+
+    .threshold-row span {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .threshold-row label {
+      font-size: 11px;
+      display: block;
+    }
+
+    .radio-group {
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 4px;
+    }
+
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .switch-group {
+      margin-top: 4px;
+      font-size: 11px;
+    }
+
+    .switch-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .switch-group input {
+      transform: scale(0.9);
+    }
+
+    /* ALERTAS Y NOTIFICACIONES */
+    .alert-list {
+      list-style: none;
+      font-size: 12px;
+    }
+
+    .alert-item {
+      background: white;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .alert-time {
+      font-size: 11px;
+      color: #777;
+      margin-bottom: 2px;
+    }
+
+    .alert-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .alert-body {
+      font-size: 11px;
+      color: #555;
+    }
+
+    .alert-icon {
+      margin-right: 6px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .filter-btn {
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      border: 1px solid #ccc;
+      background: white;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--color-primary);
+      color: white;
+      border-color: var(--color-primary);
+    }
+
+    /* Scrollbar fino dentro del phone */
+    .phone-inner main::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .phone-inner main::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="phone-inner">
+      <!-- HEADER (no se muestra en Login) -->
+      <header class="app-header" id="app-header" style="display: none;">
+        <h1 id="header-title">Vivero</h1>
+        <div class="status">
+          <div>☀️ Solar: <span id="solar-level">85%</span></div>
+          <div>🔋 Batería: <span id="battery-level">62%</span></div>
+        </div>
+      </header>
+
+      <main>
+        <!-- PANTALLA 1: LOGIN -->
+        <section class="screen active" id="screen-login">
+          <div class="login-container">
+            <div class="login-logo">
+              🌱
+            </div>
+            <div class="login-title">Vivero Ornamental Inteligente</div>
+            <div class="login-subtitle">
+              Controla tus 5 zonas de riego de forma remota y autónoma.
+            </div>
+            <div class="form-group">
+              <label for="login-user">Usuario</label>
+              <input
+                type="text"
+                id="login-user"
+                placeholder="ej: admin"
+                autocomplete="off"
+              />
+            </div>
+            <div class="form-group">
+              <label for="login-pass">Contraseña</label>
+              <input
+                type="password"
+                id="login-pass"
+                placeholder="********"
+              />
+            </div>
+            <button class="btn btn-primary" id="btn-login">
+              <i class="fa-solid fa-right-to-bracket"></i>
+              Iniciar Sesión
+            </button>
+            <div class="login-footer">
+              Vivero Inteligente - UNPHU 2025
+            </div>
+          </div>
+        </section>
+
+        <!-- PANTALLA 2: DASHBOARD PRINCIPAL -->
+        <section class="screen" id="screen-dashboard">
+          <div class="dashboard-top">
+            <div class="dashboard-title">
+              Vivero Ornamental Inteligente
+            </div>
+            <div class="dashboard-status-row">
+              <div class="pill">
+                <i class="fa-solid fa-sun"></i>
+                Solar: 85% | Batería: 62%
+              </div>
+              <div class="pill pill-secondary">
+                <i class="fa-solid fa-wifi"></i>
+                ESP32 conectado
+              </div>
+            </div>
+            <div style="font-size: 11px; color: #777;">
+              5 zonas independientes: Rosas, Geranios, Petunias, Claveles e Hibiscos.
+            </div>
+          </div>
+
+          <div class="zones-grid" id="zones-grid">
+            <!-- Tarjetas generadas por JS -->
+          </div>
+        </section>
+
+        <!-- PANTALLA 3: DETALLE DE ZONA -->
+        <section class="screen" id="screen-detalle-zona">
+          <button class="back-btn" data-goto="screen-dashboard">
+            <i class="fa-solid fa-arrow-left"></i>
+            Volver
+          </button>
+          <div class="zone-detail-header" id="detail-title">
+            🌹 Zona de Rosas
+          </div>
+
+          <div class="section-card">
+            <div class="section-card-title">
+              <i class="fa-solid fa-gauge-high"></i> Sensores actuales
+            </div>
+            <div>💧 Humedad: <span id="detail-humedad">48%</span></div>
+            <div>🌡️ Temperatura: <span id="detail-temp">24°C</span></div>
+            <div>☀️ Luz: <span id="detail-luz">850 lux</span></div>
+            <div>⏰ Última lectura: <span id="detail-ultima">14:23</span></div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-card-title">
+              <i class="fa-solid fa-seedling"></i> Fase de crecimiento
+            </div>
+            <div>FASE ACTUAL: <span id="detail-fase">Floración</span></div>
+            <div>Nutrientes: <span id="detail-nutrientes">P y K altos</span></div>
+            <div>Fertirrigación: <span class="tag">✅ Activa</span></div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-card-title">
+              <i class="fa-solid fa-sliders"></i> Control manual
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-small btn-primary">
+                🚿 Regar ahora
+              </button>
+              <button class="btn btn-small btn-outline">
+                🧪 Fertilizar
+              </button>
+              <button class="btn btn-small btn-outline">
+                ⏸️ Pausar riego 2h
+              </button>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-card-title">
+              <i class="fa-solid fa-clock-rotate-left"></i> Historial de riegos
+            </div>
+            <ul class="section-list">
+              <li>• Hoy 06:30 - 5 min (automático)</li>
+              <li>• Ayer 18:45 - 3 min (automático)</li>
+              <li>• Ayer 07:15 - 5 min (manual)</li>
+            </ul>
+          </div>
+
+          <div class="section-card">
+            <div class="section-card-title">
+              🤖 Predicción ML
+            </div>
+            <div>Próximo riego estimado: <strong>Mañana 07:00</strong></div>
+            <div style="margin-top: 4px;">Clima esperado: ☀️ Soleado 28°C</div>
+            <div>Ajuste: <strong>Riego reducido 30%</strong></div>
+          </div>
+        </section>
+
+        <!-- PANTALLA 4: GEMELO DIGITAL -->
+        <section class="screen" id="screen-gemelo">
+          <button class="back-btn" data-goto="screen-dashboard">
+            <i class="fa-solid fa-arrow-left"></i>
+            Volver
+          </button>
+          <div class="zone-detail-header">
+            🖥️ Gemelo Digital - Tiempo real
+          </div>
+
+          <div class="section-card">
+            <div class="section-card-title">
+              Vista general del vivero (2D)
+            </div>
+            <div class="vivero-grid" id="vivero-grid">
+              <!-- Zonas generadas por JS -->
+            </div>
+          </div>
+
+          <div class="section-card sim-panel">
+            <div class="section-card-title">
+              <i class="fa-solid fa-flask"></i> Simulador
+            </div>
+            <label for="sim-escenario">Simular escenario:</label>
+            <select id="sim-escenario">
+              <option>Sequía prolongada</option>
+              <option>Lluvias intensas</option>
+              <option>Ola de calor</option>
+              <option>Noche fría</option>
+            </select>
+
+            <label for="sim-rosas">Modificar umbral Rosas:</label>
+            <input type="range" id="sim-rosas" min="40" max="60" value="45" />
+
+            <button class="btn btn-small btn-primary" id="btn-simular">
+              ▶️ Ejecutar simulación
+            </button>
+
+            <div class="sim-result" id="sim-resultado">
+              Riego aumentaría 15%.<br />
+              Batería duraría 6h menos.
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-card-title">
+              📊 Gráficas en tiempo real
+            </div>
+            <div style="font-size: 11px; margin-bottom: 4px;">
+              Humedad por zona (últimas 24h)
+            </div>
+            <div class="fake-chart"></div>
+            <div style="font-size: 11px; margin: 8px 0 4px;">
+              Consumo de agua por zona (última semana)
+            </div>
+            <div class="fake-chart"></div>
+          </div>
+        </section>
+
+        <!-- PANTALLA 5: CONFIGURACIÓN -->
+        <section class="screen" id="screen-config">
+          <button class="back-btn" data-goto="screen-dashboard">
+            <i class="fa-solid fa-arrow-left"></i>
+            Volver
+          </button>
+          <div class="zone-detail-header">
+            ⚙️ Configuración
+          </div>
+
+          <div class="section-card">
+            <div class="config-section-title">1. Umbrales de riego</div>
+
+            <div class="threshold-row">
+              <span>🌹 Rosas</span>
+              <label>Humedad mín: 45%</label>
+              <input type="range" min="30" max="70" value="45" />
+              <label>Humedad máx: 55%</label>
+              <input type="range" min="40" max="80" value="55" />
+            </div>
+
+            <div class="threshold-row">
+              <span>🌺 Geranios</span>
+              <label>Humedad mín: 35%</label>
+              <input type="range" min="20" max="70" value="35" />
+              <label>Humedad máx: 50%</label>
+              <input type="range" min="30" max="80" value="50" />
+            </div>
+
+            <div class="threshold-row">
+              <span>🌸 Petunias</span>
+              <label>Humedad mín: 40%</label>
+              <input type="range" min="25" max="70" value="40" />
+              <label>Humedad máx: 60%</label>
+              <input type="range" min="35" max="85" value="60" />
+            </div>
+
+            <div class="threshold-row">
+              <span>🌼 Claveles</span>
+              <label>Humedad mín: 40%</label>
+              <input type="range" min="25" max="70" value="40" />
+              <label>Humedad máx: 55%</label>
+              <input type="range" min="35" max="85" value="55" />
+            </div>
+
+            <div class="threshold-row">
+              <span>🌺 Hibiscos</span>
+              <label>Humedad mín: 45%</label>
+              <input type="range" min="30" max="70" value="45" />
+              <label>Humedad máx: 60%</label>
+              <input type="range" min="40" max="85" value="60" />
+            </div>
+
+            <button class="btn btn-small btn-primary" style="margin-top: 6px;">
+              💾 Guardar cambios
+            </button>
+          </div>
+
+          <div class="section-card">
+            <div class="config-section-title">2. Horarios de riego</div>
+            <div class="radio-group">
+              <label>
+                <input type="radio" name="manana" checked />
+                Mañana (6-11h): Riego normal
+              </label>
+              <label>
+                <input type="radio" name="mediodia" checked />
+                Mediodía (11-15h): Reducir 50%
+              </label>
+              <label>
+                <input type="radio" name="tarde" />
+                Tarde (15-22h): Riego completo
+              </label>
+              <label>
+                <input type="radio" name="noche" />
+                Noche (22-6h): Solo si crítico (&lt;30%)
+              </label>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="config-section-title">3. Notificaciones</div>
+            <div class="switch-group">
+              <label>
+                <input type="checkbox" checked />
+                Humedad crítica
+              </label>
+              <label>
+                <input type="checkbox" checked />
+                Batería baja (&lt;30%)
+              </label>
+              <label>
+                <input type="checkbox" checked />
+                Modo ahorro activado
+              </label>
+              <label>
+                <input type="checkbox" checked />
+                Riego completado
+              </label>
+              <label>
+                <input type="checkbox" />
+                Reporte diario (7:00)
+              </label>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="config-section-title">4. Gestión energética</div>
+            <div style="font-size: 12px;">
+              Modo actual: <span class="tag">✅ Solar</span>
+            </div>
+            <div class="switch-group">
+              <label>
+                <input type="checkbox" checked />
+                Activar modo ahorro si batería &lt; 30%
+              </label>
+              <label>
+                <input type="checkbox" checked />
+                Priorizar zonas críticas
+              </label>
+            </div>
+            <div style="font-size: 11px; margin-top: 6px;">
+              Lecturas sensores:
+              <br />• Normal: cada 5 min<br />• Ahorro: cada 15 min
+            </div>
+          </div>
+        </section>
+
+        <!-- PANTALLA 6: ALERTAS Y NOTIFICACIONES -->
+        <section class="screen" id="screen-alertas">
+          <button class="back-btn" data-goto="screen-dashboard">
+            <i class="fa-solid fa-arrow-left"></i>
+            Volver
+          </button>
+          <div class="zone-detail-header">
+            🔔 Alertas y notificaciones
+          </div>
+
+          <div class="section-card">
+            <div class="filter-row">
+              <button class="filter-btn active">Todas</button>
+              <button class="filter-btn">Críticas</button>
+              <button class="filter-btn">Energía</button>
+              <button class="filter-btn">Riego</button>
+              <button class="filter-btn">ML</button>
+            </div>
+            <ul class="alert-list">
+              <li class="alert-item">
+                <div class="alert-time">⚠️ HOY 14:35</div>
+                <div class="alert-title">
+                  <span class="alert-icon">🌺</span>Hibiscos: Humedad 42%
+                </div>
+                <div class="alert-body">
+                  Iniciando riego automático.
+                </div>
+              </li>
+              <li class="alert-item">
+                <div class="alert-time">🔋 HOY 13:20</div>
+                <div class="alert-title">Batería: 28%</div>
+                <div class="alert-body">
+                  Modo ahorro activado.
+                </div>
+              </li>
+              <li class="alert-item">
+                <div class="alert-time">✅ HOY 07:15</div>
+                <div class="alert-title">Riego matutino completado</div>
+                <div class="alert-body">
+                  Todas las zonas en estado ÓPTIMO.
+                </div>
+              </li>
+              <li class="alert-item">
+                <div class="alert-time">🌤️ AYER 20:00</div>
+                <div class="alert-title">Predicción ML</div>
+                <div class="alert-body">
+                  Lluvia mañana - Riego pospuesto automáticamente.
+                </div>
+              </li>
+              <li class="alert-item">
+                <div class="alert-time">🧪 AYER 18:30</div>
+                <div class="alert-title">
+                  Fertirrigación completada
+                </div>
+                <div class="alert-body">
+                  En Rosas y Petunias.
+                </div>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </main>
+
+      <!-- BOTONES FLOTANTES SOLO PARA DASHBOARD -->
+      <div class="fab-container" id="fab-container" style="display: none;">
+        <button class="fab" id="btn-config">
+          ⚙️ Configuración
+        </button>
+        <button class="fab fab-primary" id="btn-gemelo">
+          📊 Gemelo digital
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --------------------------
+    // Datos simulados de zonas
+    // --------------------------
+    const zonas = [
+      {
+        id: "rosas",
+        nombre: "Rosas",
+        emoji: "🌹",
+        humedad: 48,
+        temp: 24,
+        lux: 850,
+        rango: "45-55%",
+        estado: "OPTIMO",
+      },
+      {
+        id: "geranios",
+        nombre: "Geranios",
+        emoji: "🌺",
+        humedad: 38,
+        temp: 23,
+        lux: 740,
+        rango: "35-50%",
+        estado: "NECESITA",
+      },
+      {
+        id: "petunias",
+        nombre: "Petunias",
+        emoji: "🌸",
+        humedad: 61,
+        temp: 25,
+        lux: 900,
+        rango: "40-60%",
+        estado: "CRITICO",
+      },
+      {
+        id: "claveles",
+        nombre: "Claveles",
+        emoji: "🌼",
+        humedad: 43,
+        temp: 22,
+        lux: 680,
+        rango: "40-55%",
+        estado: "OPTIMO",
+      },
+      {
+        id: "hibiscos",
+        nombre: "Hibiscos",
+        emoji: "🌺",
+        humedad: 44,
+        temp: 26,
+        lux: 920,
+        rango: "45-60%",
+        estado: "NECESITA",
+      },
+    ];
+
+    // --------------------------
+    // Utilidades de navegación
+    // --------------------------
+    const screens = document.querySelectorAll(".screen");
+    const header = document.getElementById("app-header");
+    const fabContainer = document.getElementById("fab-container");
+    const headerTitle = document.getElementById("header-title");
+
+    function showScreen(screenId) {
+      screens.forEach((s) => s.classList.remove("active"));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add("active");
+
+      // Mostrar / ocultar header y FAB según pantalla
+      if (screenId === "screen-login") {
+        header.style.display = "none";
+        fabContainer.style.display = "none";
+      } else if (screenId === "screen-dashboard") {
+        header.style.display = "flex";
+        fabContainer.style.display = "flex";
+        headerTitle.textContent = "Dashboard";
+      } else if (screenId === "screen-detalle-zona") {
+        header.style.display = "flex";
+        fabContainer.style.display = "none";
+        headerTitle.textContent = "Detalle zona";
+      } else if (screenId === "screen-gemelo") {
+        header.style.display = "flex";
+        fabContainer.style.display = "none";
+        headerTitle.textContent = "Gemelo digital";
+      } else if (screenId === "screen-config") {
+        header.style.display = "flex";
+        fabContainer.style.display = "none";
+        headerTitle.textContent = "Configuración";
+      } else if (screenId === "screen-alertas") {
+        header.style.display = "flex";
+        fabContainer.style.display = "none";
+        headerTitle.textContent = "Alertas";
+      }
+    }
+
+    // --------------------------
+    // LOGIN SIMPLE (credenciales fijas)
+    // --------------------------
+    const btnLogin = document.getElementById("btn-login");
+    btnLogin.addEventListener("click", () => {
+      const user = document.getElementById("login-user").value.trim();
+      const pass = document.getElementById("login-pass").value.trim();
+      // Autenticación simulada
+      if (user === "admin" && pass === "admin") {
+        showScreen("screen-dashboard");
+      } else {
+        alert("Credenciales demo: usuario admin / contraseña admin");
+      }
+    });
+
+    // --------------------------
+    // DASHBOARD: pintar tarjetas
+    // --------------------------
+    const zonesGrid = document.getElementById("zones-grid");
+    const viveroGrid = document.getElementById("vivero-grid");
+
+    function renderDashboard() {
+      zonesGrid.innerHTML = "";
+      zonas.forEach((z) => {
+        const card = document.createElement("div");
+        card.className = "zone-card";
+        card.dataset.zoneId = z.id;
+
+        let statusClass = "status-optimo";
+        let statusText = "✅ ÓPTIMO";
+        if (z.estado === "NECESITA") {
+          statusClass = "status-necesita";
+          statusText = "⚠️ NECESITA RIEGO";
+        } else if (z.estado === "CRITICO") {
+          statusClass = "status-critico";
+          statusText = "🚨 CRÍTICO";
+        }
+
+        card.innerHTML = `
+          <div class="zone-header">
+            <span>${z.emoji} ${z.nombre}</span>
+            <span style="font-size:10px;">Humedad ideal: ${z.rango}</span>
+          </div>
+          <div class="zone-body">
+            💧 Humedad: ${z.humedad}%<br/>
+            🌡️ Temp: ${z.temp}°C<br/>
+            ☀️ Luz: ${z.lux} lux
+          </div>
+          <div class="zone-status">
+            <span class="status-label ${statusClass}">
+              ${statusText}
+            </span>
+          </div>
+          <button class="btn-link">
+            VER DETALLE <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        `;
+        card.addEventListener("click", () => openZoneDetail(z.id));
+        zonesGrid.appendChild(card);
+      });
+    }
+
+    // GEMELO DIGITAL: cuadrícula de zonas
+    function renderVivero() {
+      viveroGrid.innerHTML = "";
+      zonas.forEach((z) => {
+        let bg;
+        if (z.estado === "OPTIMO") bg = "linear-gradient(135deg,#4caf50,#81c784)";
+        else if (z.estado === "NECESITA")
+          bg = "linear-gradient(135deg,#ffc107,#ffeb3b)";
+        else bg = "linear-gradient(135deg,#f44336,#e57373)";
+
+        const item = document.createElement("div");
+        item.className = "vivero-zone";
+        item.style.background = bg;
+        item.innerHTML = `
+          <span>${z.emoji}</span>
+          <span style="font-size:9px;">${z.nombre}</span>
+          <span class="humidity-badge">${z.humedad}%</span>
+        `;
+        viveroGrid.appendChild(item);
+      });
+    }
+
+    // --------------------------
+    // DETALLE DE ZONA
+    // --------------------------
+    const detailTitle = document.getElementById("detail-title");
+    const detailHumedad = document.getElementById("detail-humedad");
+    const detailTemp = document.getElementById("detail-temp");
+    const detailLuz = document.getElementById("detail-luz");
+
+    function openZoneDetail(zoneId) {
+      const z = zonas.find((x) => x.id === zoneId);
+      if (!z) return;
+
+      detailTitle.textContent = `${z.emoji} Zona de ${z.nombre}`;
+      detailHumedad.textContent = `${z.humedad}%`;
+      detailTemp.textContent = `${z.temp}°C`;
+      detailLuz.textContent = `${z.lux} lux`;
+
+      showScreen("screen-detalle-zona");
+    }
+
+    // --------------------------
+    // Botones flotantes
+    // --------------------------
+    document.getElementById("btn-config").addEventListener("click", () => {
+      showScreen("screen-config");
+    });
+
+    document.getElementById("btn-gemelo").addEventListener("click", () => {
+      renderVivero();
+      showScreen("screen-gemelo");
+    });
+
+    // --------------------------
+    // Botones "Volver"
+    // --------------------------
+    document.querySelectorAll(".back-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const goto = btn.dataset.goto || "screen-dashboard";
+        showScreen(goto);
+      });
+    });
+
+    // --------------------------
+    // Simulador (texto simple)
+    // --------------------------
+    const simEscenario = document.getElementById("sim-escenario");
+    const simRosas = document.getElementById("sim-rosas");
+    const simResultado = document.getElementById("sim-resultado");
+    document.getElementById("btn-simular").addEventListener("click", () => {
+      const esc = simEscenario.value;
+      const threshold = simRosas.value;
+      simResultado.innerHTML =
+        `Escenario: <strong>${esc}</strong><br>` +
+        `Nuevo umbral Rosas: <strong>${threshold}%</strong><br>` +
+        `"Riego aumentaría 15%"<br>` +
+        `"Batería duraría 6h menos"`;
+    });
+
+    // Inicializar dashboard
+    renderDashboard();
+  </script>
+</body>
+</html>
